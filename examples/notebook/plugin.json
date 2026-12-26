@@ -1,0 +1,9 @@
+{
+  "id": "notebook",
+  "name": "Notebook",
+  "description": "Example: messages are lines in text files",
+  "version": "1.0.0",
+  "protocol": 1,
+  "capabilities": ["channel"],
+  "hosts": []
+}

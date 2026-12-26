@@ -1,0 +1,20 @@
+[package]
+name = "lazi-catalog"
+description = "Makes and signs the plugin catalog of Lazi"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+apple-native-keyring-store = { version = "1.0", features = ["keychain"] }
+base64 = "0.23"
+ed25519-dalek = "3.0"
+flate2 = "1.1"
+getrandom = "0.3"
+keyring-core = "1.1"
+serde_json = { version = "1.0", features = ["preserve_order"] }
+sha2 = "0.10"
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""An example plugin for Lazi. It talks to no service: messages are lines in text files.
+
+Lazi starts it in the data folder of the plugin. What Lazi sends goes to sent.txt there. Each line
+that you append to inbox.txt is a direct message to the bot.
+"""
+
+import json
+import os
+import sys
+import threading
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OWNER = "me"  # The chat and the sender: a real plugin takes them from its service.
+write_lock = threading.Lock()
+
+
+class PluginError(Exception):
+    def __init__(self, code, message, hint="", field=None, retryable=False):
+        super().__init__(code)
+        self.data = {
+            "code": code,
+            "message": message,
+            "hint": hint,
+            "field": field,
+            "retryable": retryable,
+            "retryAfterSecs": None,
+        }
+
+
+def write(message):
+    """One message, one line. Never print anything else to stdout."""
+    with write_lock:
+        sys.stdout.write(json.dumps({"jsonrpc": "2.0", **message}) + "\n")
+        sys.stdout.flush()
+
+
+def initialize(_):
+    with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
+        manifest = json.load(f)
+    fields = [
+        {"id": "name", "type": "text", "label": "Notebook name", "identity": True},
+        {
+            "id": "password",
+            "type": "secret",
+            "label": "Password",
+            "help": "Any text of 4 characters or more. This example does not use it.",
+        },
+    ]
+    return {"manifest": manifest, "fields": fields}
+
+
+def check(params):
+    account = params["account"]
+    if len(account["secret"].strip()) < 4:
+        raise PluginError("NOTEBOOK_PASSWORD", "The password is too short.", field="password")
+    return {"values": {"name": account["values"]["name"].strip()}}
+
+
+def connect(_):
+    global reader
+    # Called again when the user picks another target: the first connection stays.
+    if reader is None:
+        reader = threading.Thread(target=read_inbox, daemon=True)
+        reader.start()
+    return {}
+
+
+def targets(params):
+    if params["group"] is None:
+        return {"groups": [{"id": "files", "label": "Files"}]}
+    return {"targets": [{"id": "log", "label": "log", "indent": False, "private": True}]}
+
+
+def send(params):
+    where = params["target"].get("dm") or params["target"].get("id")
+    text = params["text"].replace("\n", "\n    ")
+    with open("sent.txt", "a", encoding="utf-8") as f:
+        f.write(f"[{where}] {text}\n")
+    return {}
+
+
+reader = None
+METHODS = {
+    "initialize": initialize,
+    "account.check": check,
+    "channel.connect": connect,
+    "channel.targets": targets,
+    "channel.send": send,
+}
+
+
+def notify(method, params):
+    write({"method": method, "params": params})
+
+
+def read_inbox():
+    with open("inbox.txt", "a+", encoding="utf-8") as f:  # "a+" makes the file.
+        f.seek(0, os.SEEK_END)  # Only new messages.
+        notify("channel.state", {"state": "connected", "retryAt": None, "error": None})
+        while True:
+            line = f.readline()
+            if not line:
+                time.sleep(0.5)
+                continue
+            if not line.strip():
+                continue
+            notify(
+                "channel.message",
+                {
+                    "id": str(f.tell()),
+                    "chatId": OWNER,
+                    "direct": True,
+                    "senderId": OWNER,
+                    "senderName": "Me",
+                    "text": line.strip(),
+                    "replyRef": "",
+                },
+            )
+
+
+def answer(request):
+    method = METHODS.get(request["method"])
+    if method is None:
+        return {"error": {"code": -32601, "message": "unknown method"}}
+    try:
+        return {"result": method(request.get("params") or {})}
+    except PluginError as e:
+        return {"error": {"code": -32000, "message": str(e), "data": e.data}}
+
+
+for line in sys.stdin:  # Ends when Lazi closes stdin; then the plugin must exit.
+    request = json.loads(line)
+    write({"id": request["id"], **answer(request)})
