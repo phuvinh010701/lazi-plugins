@@ -1,0 +1,45 @@
+{
+  "manifest": {
+    "id": "mezon",
+    "name": "Mezon",
+    "description": "Notifications and commands in Mezon",
+    "version": "1.0.0",
+    "protocol": 1,
+    "capabilities": [
+      "channel"
+    ],
+    "hosts": [
+      "*.mezon.ai"
+    ]
+  },
+  "builds": [
+    {
+      "os": "macos",
+      "arch": "aarch64",
+      "url": "https://github.com/phuvinh010701/lazi-plugin-mezon/releases/download/v1.0.0/mezon-1.0.0-macos-aarch64.gz",
+      "size": 4697872,
+      "sha256": "d1782fe80241b7274d9669e5390cd543163e90cb18bc66e7050c654af6a40966"
+    },
+    {
+      "os": "macos",
+      "arch": "x86_64",
+      "url": "https://github.com/phuvinh010701/lazi-plugin-mezon/releases/download/v1.0.0/mezon-1.0.0-macos-x86_64.gz",
+      "size": 5951712,
+      "sha256": "ed213ca883f9b40fa53d42d7567cc60e2aa6d1ab2ed0df4aae486f6aa44607c4"
+    },
+    {
+      "os": "linux",
+      "arch": "aarch64",
+      "url": "https://github.com/phuvinh010701/lazi-plugin-mezon/releases/download/v1.0.0/mezon-1.0.0-linux-aarch64.gz",
+      "size": 4920968,
+      "sha256": "730bd4e2cc949fa21f557a3484f3639178481ca7f88bff6e9037ab41f664b8ec"
+    },
+    {
+      "os": "linux",
+      "arch": "x86_64",
+      "url": "https://github.com/phuvinh010701/lazi-plugin-mezon/releases/download/v1.0.0/mezon-1.0.0-linux-x86_64.gz",
+      "size": 6184352,
+      "sha256": "adf39116d674857ae3748a630607c3332b6eea9592c47ddc18ece7e9ce8a0b77"
+    }
+  ]
+}
